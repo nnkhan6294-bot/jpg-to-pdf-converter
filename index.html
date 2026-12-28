@@ -1,0 +1,197 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JPG to PDF Converter</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  padding: 20px;
+  font-family: Arial, sans-serif;
+  background: #f1f5f9;
+  color: #222;
+}
+.container {
+  max-width: 500px;
+  margin: 35px auto;
+  background: white;
+  padding: 25px;
+  border-radius: 18px;
+  box-shadow: 0 5px 25px #0001;
+  text-align: center;
+}
+h1 {
+  color: #2563eb;
+  font-size: 27px;
+}
+p {
+  color: #666;
+}
+.upload {
+  display: block;
+  padding: 35px 15px;
+  border: 2px dashed #2563eb;
+  border-radius: 12px;
+  margin: 25px 0;
+  background: #eff6ff;
+  cursor: pointer;
+}
+input {
+  width: 100%;
+}
+button {
+  width: 100%;
+  padding: 15px;
+  border: none;
+  border-radius: 10px;
+  background: #2563eb;
+  color: white;
+  font-size: 17px;
+  font-weight: bold;
+  cursor: pointer;
+  margin-top: 12px;
+}
+button:disabled {
+  background: #999;
+}
+#preview {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+#preview img {
+  width: 100%;
+  height: 130px;
+  object-fit: contain;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+}
+#status {
+  margin-top: 15px;
+  color: #16a34a;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h1>JPG to PDF Converter</h1>
+  <p>Convert your images into PDF easily.</p>
+
+  <label class="upload">
+    <strong>📷 Select JPG / PNG Images</strong>
+    <p>Choose one or multiple images</p>
+    <input type="file" id="images" accept="image/*" multiple>
+  </label>
+
+  <p id="count">No images selected</p>
+
+  <div id="preview"></div>
+
+  <button id="convert">Convert to PDF</button>
+
+  <p id="status"></p>
+</div>
+
+<script>
+const input = document.getElementById("images");
+const preview = document.getElementById("preview");
+const count = document.getElementById("count");
+const status = document.getElementById("status");
+const button = document.getElementById("convert");
+
+input.addEventListener("change", () => {
+  preview.innerHTML = "";
+  const files = Array.from(input.files);
+
+  count.textContent = files.length + " image(s) selected";
+
+  files.forEach(file => {
+    const img = document.createElement("img");
+    img.src = URL.createObjectURL(file);
+    preview.appendChild(img);
+  });
+
+  status.textContent = "";
+});
+
+button.addEventListener("click", async () => {
+  const files = Array.from(input.files);
+
+  if (!files.length) {
+    status.textContent = "Please select images first!";
+    return;
+  }
+
+  if (!window.jspdf) {
+    status.textContent = "PDF library failed to load. Check internet.";
+    return;
+  }
+
+  button.disabled = true;
+  status.textContent = "Creating your PDF...";
+
+  try {
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF("p", "mm", "a4");
+
+    for (let i = 0; i < files.length; i++) {
+      const data = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(files[i]);
+      });
+
+      const img = await new Promise((resolve, reject) => {
+        const image = new Image();
+        image.onload = () => resolve(image);
+        image.onerror = reject;
+        image.src = data;
+      });
+
+      if (i > 0) pdf.addPage();
+
+      const pageWidth = 210;
+      const pageHeight = 297;
+      const margin = 10;
+
+      const ratio = Math.min(
+        (pageWidth - margin * 2) / img.width,
+        (pageHeight - margin * 2) / img.height
+      );
+
+      const width = img.width * ratio;
+      const height = img.height * ratio;
+
+      const x = (pageWidth - width) / 2;
+      const y = (pageHeight - height) / 2;
+
+      const format = files[i].type === "image/png"
+        ? "PNG" : "JPEG";
+
+      pdf.addImage(data, format, x, y, width, height);
+    }
+
+    pdf.save("My-Images.pdf");
+    status.textContent = "PDF downloaded successfully!";
+
+  } catch (error) {
+    status.textContent = "Something went wrong. Please try again.";
+  }
+
+  button.disabled = false;
+});
+</script>
+
+</body>
+</html>

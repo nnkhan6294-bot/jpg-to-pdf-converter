@@ -2,196 +2,434 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>JPG to PDF Converter</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JPG to PDF Converter</title>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 
-<style>
-* {
-  box-sizing: border-box;
-}
-body {
-  margin: 0;
-  padding: 20px;
-  font-family: Arial, sans-serif;
-  background: #f1f5f9;
-  color: #222;
-}
-.container {
-  max-width: 500px;
-  margin: 35px auto;
-  background: white;
-  padding: 25px;
-  border-radius: 18px;
-  box-shadow: 0 5px 25px #0001;
-  text-align: center;
-}
-h1 {
-  color: #2563eb;
-  font-size: 27px;
-}
-p {
-  color: #666;
-}
-.upload {
-  display: block;
-  padding: 35px 15px;
-  border: 2px dashed #2563eb;
-  border-radius: 12px;
-  margin: 25px 0;
-  background: #eff6ff;
-  cursor: pointer;
-}
-input {
-  width: 100%;
-}
-button {
-  width: 100%;
-  padding: 15px;
-  border: none;
-  border-radius: 10px;
-  background: #2563eb;
-  color: white;
-  font-size: 17px;
-  font-weight: bold;
-  cursor: pointer;
-  margin-top: 12px;
-}
-button:disabled {
-  background: #999;
-}
-#preview {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 10px;
-}
-#preview img {
-  width: 100%;
-  height: 130px;
-  object-fit: contain;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-}
-#status {
-  margin-top: 15px;
-  color: #16a34a;
-}
-</style>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: Arial, sans-serif;
+      background: #f2f5fa;
+      color: #222;
+    }
+
+    .container {
+      max-width: 650px;
+      margin: 30px auto;
+      padding: 25px;
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 4px 18px rgba(0,0,0,0.08);
+    }
+
+    h1 {
+      text-align: center;
+      color: #174ea6;
+      font-size: 27px;
+      margin-bottom: 10px;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #666;
+      margin-bottom: 25px;
+    }
+
+    .upload-box {
+      display: block;
+      text-align: center;
+      padding: 25px 15px;
+      border: 2px dashed #2878df;
+      border-radius: 12px;
+      background: #f7faff;
+      cursor: pointer;
+    }
+
+    .upload-box strong {
+      display: block;
+      color: #1764c0;
+      font-size: 18px;
+      margin-bottom: 8px;
+    }
+
+    .upload-box span {
+      color: #666;
+      font-size: 13px;
+    }
+
+    #imageInput {
+      display: none;
+    }
+
+    #count {
+      text-align: center;
+      font-weight: bold;
+      margin: 20px 0;
+      color: #174ea6;
+    }
+
+    #preview {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .preview-item {
+      position: relative;
+      border: 1px solid #ddd;
+      border-radius: 10px;
+      padding: 7px;
+      background: #fff;
+      overflow: hidden;
+    }
+
+    .preview-item img {
+      display: block;
+      width: 100%;
+      height: 150px;
+      object-fit: contain;
+      background: #f5f5f5;
+      border-radius: 6px;
+    }
+
+    .image-name {
+      display: block;
+      margin-top: 7px;
+      font-size: 12px;
+      color: #555;
+      overflow-wrap: anywhere;
+    }
+
+    .remove-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      border: none;
+      border-radius: 50%;
+      background: #e53935;
+      color: white;
+      width: 27px;
+      height: 27px;
+      cursor: pointer;
+      font-size: 17px;
+    }
+
+    .action-btn {
+      display: block;
+      width: 100%;
+      padding: 15px;
+      margin-top: 18px;
+      border: none;
+      border-radius: 9px;
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    #convertBtn {
+      background: #1769d2;
+    }
+
+    #downloadBtn {
+      background: #168344;
+    }
+
+    .action-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    #status {
+      text-align: center;
+      margin-top: 15px;
+      color: #444;
+      font-size: 14px;
+      overflow-wrap: anywhere;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 400px) {
+      body {
+        padding: 10px;
+      }
+
+      .container {
+        padding: 16px;
+      }
+
+      #preview {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
 </head>
 
 <body>
 
-<div class="container">
-  <h1>JPG to PDF Converter</h1>
-  <p>Convert your images into PDF easily.</p>
+  <div class="container">
 
-  <label class="upload">
-    <strong>📷 Select JPG / PNG Images</strong>
-    <p>Choose one or multiple images</p>
-    <input type="file" id="images" accept="image/*" multiple>
-  </label>
+    <h1>JPG to PDF Converter</h1>
 
-  <p id="count">No images selected</p>
+    <p class="subtitle">
+      Select multiple images and convert them into one PDF.
+    </p>
 
-  <div id="preview"></div>
+    <label class="upload-box" for="imageInput">
+      <strong>+ Select Images</strong>
+      <span>Choose JPG, JPEG or PNG images from your gallery</span>
+    </label>
 
-  <button id="convert">Convert to PDF</button>
+    <input
+      type="file"
+      id="imageInput"
+      accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+      multiple
+    >
 
-  <p id="status"></p>
-</div>
+    <div id="count">No images selected</div>
 
-<script>
-const input = document.getElementById("images");
-const preview = document.getElementById("preview");
-const count = document.getElementById("count");
-const status = document.getElementById("status");
-const button = document.getElementById("convert");
+    <div id="preview"></div>
 
-input.addEventListener("change", () => {
-  preview.innerHTML = "";
-  const files = Array.from(input.files);
+    <button id="convertBtn" class="action-btn hidden" disabled>
+      Convert to PDF
+    </button>
 
-  count.textContent = files.length + " image(s) selected";
+    <button id="downloadBtn" class="action-btn hidden">
+      Download PDF
+    </button>
 
-  files.forEach(file => {
-    const img = document.createElement("img");
-    img.src = URL.createObjectURL(file);
-    preview.appendChild(img);
-  });
+    <div id="status"></div>
 
-  status.textContent = "";
-});
+  </div>
 
-button.addEventListener("click", async () => {
-  const files = Array.from(input.files);
+  <script>
+    const imageInput = document.getElementById("imageInput");
+    const preview = document.getElementById("preview");
+    const count = document.getElementById("count");
+    const convertBtn = document.getElementById("convertBtn");
+    const downloadBtn = document.getElementById("downloadBtn");
+    const status = document.getElementById("status");
 
-  if (!files.length) {
-    status.textContent = "Please select images first!";
-    return;
-  }
+    let selectedImages = [];
+    let pdfUrl = null;
+    let isConverting = false;
 
-  if (!window.jspdf) {
-    status.textContent = "PDF library failed to load. Check internet.";
-    return;
-  }
+    function clearPDF() {
+      if (pdfUrl) {
+        URL.revokeObjectURL(pdfUrl);
+        pdfUrl = null;
+      }
 
-  button.disabled = true;
-  status.textContent = "Creating your PDF...";
-
-  try {
-    const { jsPDF } = window.jspdf;
-    const pdf = new jsPDF("p", "mm", "a4");
-
-    for (let i = 0; i < files.length; i++) {
-      const data = await new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = reject;
-        reader.readAsDataURL(files[i]);
-      });
-
-      const img = await new Promise((resolve, reject) => {
-        const image = new Image();
-        image.onload = () => resolve(image);
-        image.onerror = reject;
-        image.src = data;
-      });
-
-      if (i > 0) pdf.addPage();
-
-      const pageWidth = 210;
-      const pageHeight = 297;
-      const margin = 10;
-
-      const ratio = Math.min(
-        (pageWidth - margin * 2) / img.width,
-        (pageHeight - margin * 2) / img.height
-      );
-
-      const width = img.width * ratio;
-      const height = img.height * ratio;
-
-      const x = (pageWidth - width) / 2;
-      const y = (pageHeight - height) / 2;
-
-      const format = files[i].type === "image/png"
-        ? "PNG" : "JPEG";
-
-      pdf.addImage(data, format, x, y, width, height);
+      downloadBtn.classList.add("hidden");
     }
 
-    pdf.save("My-Images.pdf");
-    status.textContent = "PDF downloaded successfully!";
+    function updateCount() {
+      count.textContent = selectedImages.length
+        ? selectedImages.length + " image(s) selected"
+        : "No images selected";
 
-  } catch (error) {
-    status.textContent = "Something went wrong. Please try again.";
-  }
+      convertBtn.classList.toggle(
+        "hidden",
+        selectedImages.length === 0
+      );
 
-  button.disabled = false;
-});
-</script>
+      convertBtn.disabled =
+        selectedImages.length === 0 || isConverting;
+    }
+
+    function renderPreview() {
+      preview.innerHTML = "";
+
+      selectedImages.forEach((file, index) => {
+        const item = document.createElement("div");
+        item.className = "preview-item";
+
+        const img = document.createElement("img");
+        const imageUrl = URL.createObjectURL(file);
+        img.src = imageUrl;
+
+        img.onload = () => URL.revokeObjectURL(imageUrl);
+        img.onerror = () => URL.revokeObjectURL(imageUrl);
+
+        const name = document.createElement("span");
+        name.className = "image-name";
+        name.textContent = (index + 1) + ". " + file.name;
+
+        const removeBtn = document.createElement("button");
+        removeBtn.className = "remove-btn";
+        removeBtn.type = "button";
+        removeBtn.textContent = "×";
+        removeBtn.setAttribute("aria-label", "Remove image");
+
+        removeBtn.addEventListener("click", () => {
+          selectedImages.splice(index, 1);
+          clearPDF();
+          status.textContent = "";
+          renderPreview();
+        });
+
+        item.appendChild(img);
+        item.appendChild(removeBtn);
+        item.appendChild(name);
+
+        preview.appendChild(item);
+      });
+
+      updateCount();
+    }
+
+    imageInput.addEventListener("change", function () {
+      const files = Array.from(this.files || []);
+
+      clearPDF();
+
+      selectedImages = files.filter(file =>
+        ["image/jpeg", "image/png"].includes(file.type)
+      );
+
+      status.textContent = "";
+
+      if (files.length !== selectedImages.length) {
+        status.textContent =
+          "Only JPG, JPEG and PNG images are supported.";
+      }
+
+      renderPreview();
+
+      // Reset input so the same images can be selected again.
+      this.value = "";
+    });
+
+    convertBtn.addEventListener("click", async function () {
+      if (isConverting || selectedImages.length === 0) return;
+
+      if (!window.jspdf) {
+        status.textContent =
+          "PDF library could not load. Please check your internet connection.";
+        return;
+      }
+
+      isConverting = true;
+      clearPDF();
+      updateCount();
+      status.textContent = "Creating your PDF... Please wait.";
+
+      try {
+        const { jsPDF } = window.jspdf;
+
+        const pdf = new jsPDF({
+          orientation: "portrait",
+          unit: "mm",
+          format: "a4"
+        });
+
+        const pageWidth = 210;
+        const pageHeight = 297;
+        const margin = 10;
+
+        for (let i = 0; i < selectedImages.length; i++) {
+          const file = selectedImages[i];
+
+          const dataUrl = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = () => reject(
+              new Error("Could not read " + file.name)
+            );
+
+            reader.readAsDataURL(file);
+          });
+
+          const img = new Image();
+
+          await new Promise((resolve, reject) => {
+            img.onload = resolve;
+            img.onerror = () => reject(
+              new Error("Could not open " + file.name)
+            );
+
+            img.src = dataUrl;
+          });
+
+          if (i > 0) {
+            pdf.addPage("a4", "portrait");
+          }
+
+          const availableWidth = pageWidth - margin * 2;
+          const availableHeight = pageHeight - margin * 2;
+
+          const scale = Math.min(
+            availableWidth / img.width,
+            availableHeight / img.height
+          );
+
+          const width = img.width * scale;
+          const height = img.height * scale;
+
+          const x = (pageWidth - width) / 2;
+          const y = (pageHeight - height) / 2;
+
+          const format = file.type === "image/png" ? "PNG" : "JPEG";
+
+          pdf.addImage(
+            dataUrl,
+            format,
+            x,
+            y,
+            width,
+            height
+          );
+
+          status.textContent =
+            "Processing image " + (i + 1) +
+            " of " + selectedImages.length + "...";
+        }
+
+        const pdfBlob = pdf.output("blob");
+        pdfUrl = URL.createObjectURL(pdfBlob);
+
+        downloadBtn.classList.remove("hidden");
+        status.textContent =
+          "PDF created successfully! Press Download PDF.";
+
+      } catch (error) {
+        console.error(error);
+        status.textContent =
+          "Could not create PDF. Please try again with smaller images.";
+        clearPDF();
+
+      } finally {
+        isConverting = false;
+        updateCount();
+      }
+    });
+
+    downloadBtn.addEventListener("click", function () {
+      if (!pdfUrl) return;
+
+      const link = document.createElement("a");
+      link.href = pdfUrl;
+      link.download = "converted-images.pdf";
+
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    });
+
+  </script>
 
 </body>
 </html>

@@ -1,20 +1,75 @@
-PART 1: paste this just above </body>
---------------------------------------------------
-<section style="max-width:900px;margin:35px auto;padding:20px;font-family:Arial,sans-serif;line-height:1.7;color:#222;">
-  <h2>What This Converter Does</h2>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="google-site-verification" content="Yx73SlDtBSh6LZ-YTDoXZyJVRvu-Si4B6Wh3iVrwcX4">
+<meta name="google-site-verification" content="t_00LFfiXJ7kIsFYKqVRL2SVAl3Q-riToT3hPoicPQk">
+<meta name="google-adsense-account" content="ca-pub-8699758894187286">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8699758894187286" crossorigin="anonymous"></script>
+<title>JPG to PDF Converter - Combine JPG and PNG Images Free</title>
+<meta name="description" content="Convert JPG and PNG photos into one PDF in your browser. Arrange pages, create the PDF and download it free.">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:12px;font-family:Arial,sans-serif;background:#f2f5fa;color:#222;line-height:1.6}
+.container,.content{max-width:650px;margin:20px auto;padding:20px;background:#fff;border-radius:16px;box-shadow:0 4px 18px rgba(0,0,0,.08)}
+h1{text-align:center;color:#174ea6;font-size:27px;margin:0 0 10px}
+.subtitle,#status{text-align:center;color:#555}
+.upload-box{display:block;text-align:center;padding:25px 15px;border:2px dashed #2878df;border-radius:12px;background:#f7faff;cursor:pointer}
+.upload-box strong{display:block;color:#1764c0;font-size:18px}
+#imageInput{display:none}
+#count{text-align:center;font-weight:bold;margin:18px 0;color:#174ea6}
+#preview{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.preview-item{border:1px solid #ddd;border-radius:10px;padding:7px;min-width:0}
+.preview-item img{display:block;width:100%;height:150px;object-fit:contain;background:#f5f5f5}
+.image-name{display:block;font-size:12px;overflow-wrap:anywhere}
+.tools{display:flex;gap:6px;margin-top:6px}
+.tools button{flex:1;padding:8px 0;border:1px solid #ccc;border-radius:6px;background:#fff;cursor:pointer}
+.action-btn{display:block;width:100%;padding:15px;margin-top:18px;border:0;border-radius:9px;color:#fff;font-size:16px;font-weight:bold;cursor:pointer}
+#convertBtn{background:#1769d2}#downloadBtn{background:#168344}
+.action-btn:disabled{opacity:.5}
+.hidden{display:none!important}
+footer{text-align:center;font-size:14px;padding:15px}
+</style>
+</head>
+<body>
+<main>
+<div class="container">
+  <h1>JPG to PDF Converter</h1>
+  <p class="subtitle">Select multiple images and convert them into one PDF.</p>
+  <label class="upload-box" for="imageInput"><strong>+ Select Images</strong><span>Choose JPG, JPEG or PNG images from your gallery</span></label>
+  <input type="file" id="imageInput" accept=".jpg,.jpeg,.png,image/jpeg,image/png" multiple>
+  <div id="count">No images selected</div>
+  <div id="preview"></div>
+  <button id="convertBtn" class="action-btn hidden">Convert to PDF</button>
+  <button id="downloadBtn" class="action-btn hidden">Download PDF</button>
+  <div id="status"></div>
+</div>
+
+<div class="content">
+  <h2>How to convert JPG to PDF</h2>
+  <ol>
+    <li>Press <b>Select Images</b> and choose your JPG or PNG files.</li>
+    <li>Use the arrow buttons to set the page order. Press × to remove an image.</li>
+    <li>Press <b>Convert to PDF</b>.</li>
+    <li>Press <b>Download PDF</b> to save the file.</li>
+  </ol>
+
+  <h2>What this tool does</h2>
   <p>Each image becomes one A4 portrait page. The picture is centred with a small margin and keeps its shape, so it is not stretched. The PDF is created inside your browser, and the converter does not upload your images to our server.</p>
 
-  <h2>When Is It Useful?</h2>
+  <h2>Useful for</h2>
   <ul>
     <li>Sending homework or handwritten notes as a single file.</li>
     <li>Keeping receipts and bills together.</li>
     <li>Preparing photographed forms and certificates for an application.</li>
   </ul>
 
-  <h2>Tips for Clear Pages</h2>
+  <h2>Tips for clear pages</h2>
   <p>Photograph paper on a dark, flat surface in even light. Hold the phone straight above the page, crop the background, and rotate sideways photos before selecting them. Open the finished PDF and zoom in to check small text before you send it.</p>
 
-  <h2>Frequently Asked Questions</h2>
+  <h2>Frequently asked questions</h2>
   <h3>Is it free?</h3>
   <p>Yes, you can use the converter without creating an account.</p>
   <h3>Why is my PDF large?</h3>
@@ -23,23 +78,138 @@ PART 1: paste this just above </body>
   <p>Your phone may be short of memory. Try fewer or smaller images.</p>
   <h3>Where is the downloaded PDF?</h3>
   <p>Look in the Downloads folder. The file is called converted-images.pdf.</p>
-</section>
+</div>
+</main>
 
+<footer>
+  <a href="about.html">About Us</a> | <a href="contact.html">Contact Us</a> | <a href="privacy.html">Privacy Policy</a> | <a href="terms.html">Terms &amp; Conditions</a>
+  <p>© 2026 JPG to PDF Converter. All rights reserved.</p>
+</footer>
 
-PART 2: paste this just above the line  item.appendChild(img);
-(adds buttons to change the page order)
---------------------------------------------------
-        [["Move up", -1], ["Move down", 1]].forEach(([label, step]) => {
-          const b = document.createElement("button");
-          b.type = "button";
-          b.textContent = label;
-          b.addEventListener("click", () => {
-            const to = index + step;
-            if (isConverting || to < 0 || to >= selectedImages.length) return;
-            [selectedImages[index], selectedImages[to]] = [selectedImages[to], selectedImages[index]];
-            clearPDF();
-            status.textContent = "";
-            renderPreview();
-          });
-          item.appendChild(b);
-        });
+<script>
+const $ = id => document.getElementById(id);
+const imageInput = $("imageInput"), preview = $("preview"), count = $("count"),
+      convertBtn = $("convertBtn"), downloadBtn = $("downloadBtn"), statusBox = $("status");
+let images = [], pdfUrl = null, busy = false;
+
+function clearPDF() {
+  if (pdfUrl) URL.revokeObjectURL(pdfUrl);
+  pdfUrl = null;
+  downloadBtn.classList.add("hidden");
+}
+
+function button(text, label, action) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.textContent = text;
+  b.setAttribute("aria-label", label);
+  b.onclick = () => {
+    if (busy) return;
+    action();
+    clearPDF();
+    statusBox.textContent = "";
+    render();
+  };
+  return b;
+}
+
+function move(from, to) {
+  if (to < 0 || to >= images.length) return;
+  [images[from], images[to]] = [images[to], images[from]];
+}
+
+function render() {
+  preview.innerHTML = "";
+  images.forEach((file, i) => {
+    const item = document.createElement("div");
+    item.className = "preview-item";
+    const img = document.createElement("img");
+    const url = URL.createObjectURL(file);
+    img.onload = img.onerror = () => URL.revokeObjectURL(url);
+    img.src = url;
+    img.alt = "Page " + (i + 1);
+    const name = document.createElement("span");
+    name.className = "image-name";
+    name.textContent = (i + 1) + ". " + file.name;
+    const tools = document.createElement("div");
+    tools.className = "tools";
+    tools.append(
+      button("←", "Move earlier", () => move(i, i - 1)),
+      button("→", "Move later", () => move(i, i + 1)),
+      button("×", "Remove image", () => images.splice(i, 1))
+    );
+    item.append(img, name, tools);
+    preview.appendChild(item);
+  });
+  count.textContent = images.length ? images.length + " image(s) selected" : "No images selected";
+  convertBtn.classList.toggle("hidden", !images.length);
+  convertBtn.disabled = busy;
+}
+
+imageInput.onchange = function () {
+  if (busy) return;
+  const files = Array.from(this.files || []);
+  clearPDF();
+  images = files.filter(f => ["image/jpeg", "image/png"].includes(f.type));
+  statusBox.textContent = files.length !== images.length ? "Only JPG, JPEG and PNG images are supported." : "";
+  render();
+  this.value = "";
+};
+
+function readImage(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = reject;
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => resolve({ img, data: reader.result });
+      img.onerror = reject;
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+convertBtn.onclick = async () => {
+  if (busy || !images.length) return;
+  if (!window.jspdf) {
+    statusBox.textContent = "PDF library could not load. Please check your internet connection.";
+    return;
+  }
+  busy = true;
+  clearPDF();
+  convertBtn.disabled = true;
+  try {
+    const pdf = new window.jspdf.jsPDF({ unit: "mm", format: "a4" });
+    for (let i = 0; i < images.length; i++) {
+      statusBox.textContent = "Processing image " + (i + 1) + " of " + images.length + "...";
+      const { img, data } = await readImage(images[i]);
+      if (i > 0) pdf.addPage();
+      const scale = Math.min(190 / img.width, 277 / img.height);
+      const w = img.width * scale, h = img.height * scale;
+      pdf.addImage(data, images[i].type === "image/png" ? "PNG" : "JPEG", (210 - w) / 2, (297 - h) / 2, w, h);
+    }
+    pdfUrl = URL.createObjectURL(pdf.output("blob"));
+    downloadBtn.classList.remove("hidden");
+    statusBox.textContent = "PDF created successfully! Press Download PDF.";
+  } catch (e) {
+    console.error(e);
+    statusBox.textContent = "Could not create PDF. Please try again with smaller images.";
+  } finally {
+    busy = false;
+    convertBtn.disabled = false;
+  }
+};
+
+downloadBtn.onclick = () => {
+  if (!pdfUrl) return;
+  const a = document.createElement("a");
+  a.href = pdfUrl;
+  a.download = "converted-images.pdf";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+};
+</script>
+</body>
+</html>
